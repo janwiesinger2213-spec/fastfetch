@@ -14,7 +14,7 @@ if /I "%~1"=="-Syu" goto upgrade
 echo Usage: pacman -Syu   (upgrade eligible apps via WinGet)
 exit /b 2
 :upgrade
-winget.exe upgrade --all
+winget.exe upgrade --all --scope user --disable-interactivity
 exit /b %errorlevel%
 '@
     $wrapper = $wrapper.Replace("`r`n", "`n").Replace("`n", "`r`n")
@@ -24,7 +24,8 @@ exit /b %errorlevel%
     }
     if (Test-Path -LiteralPath $file) {
         $current = ([string](Get-Content -LiteralPath $file -Raw)).Trim()
-        if ($current -ceq $wrapper.Replace('if /I "%~1"', 'if "%~1"').Trim()) {
+        $old = $wrapper.Replace(' --scope user --disable-interactivity', '').Trim()
+        if ($current -ceq $old -or $current -ceq $old.Replace('if /I "%~1"', 'if "%~1"').Trim()) {
             $wrapper | Out-File -LiteralPath $file -Encoding ascii
         } elseif ($current -cne $wrapper.Trim()) {
             throw 'A different pacman.cmd exists. Leaving it unchanged.'
@@ -42,5 +43,5 @@ exit /b %errorlevel%
         }
     } finally { $key.Close() }
     if ($env:Path.Split(';') -notcontains $bin) { $env:Path += ";$bin" }
-    Write-Host 'Ready. Run pacman -Syu to upgrade eligible apps with WinGet.'
+    Write-Host 'Ready. Run pacman -Syu to upgrade user-scope apps with WinGet.'
 }
