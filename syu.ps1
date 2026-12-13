@@ -9,7 +9,7 @@
 @echo off
 rem Fastfetch Windows WinGet shortcut
 if not "%~2"=="" goto usage
-if "%~1"=="-Syu" goto upgrade
+if /I "%~1"=="-Syu" goto upgrade
 :usage
 echo Usage: pacman -Syu   (upgrade eligible apps via WinGet)
 exit /b 2
@@ -23,7 +23,10 @@ exit /b %errorlevel%
         if ($cmd.Path -ne $file) { throw 'Another pacman command exists. Leaving it unchanged.' }
     }
     if (Test-Path -LiteralPath $file) {
-        if ((Get-Content -LiteralPath $file -Raw).Trim() -ne $wrapper.Trim()) {
+        $current = ([string](Get-Content -LiteralPath $file -Raw)).Trim()
+        if ($current -ceq $wrapper.Replace('if /I "%~1"', 'if "%~1"').Trim()) {
+            $wrapper | Out-File -LiteralPath $file -Encoding ascii
+        } elseif ($current -cne $wrapper.Trim()) {
             throw 'A different pacman.cmd exists. Leaving it unchanged.'
         }
     } else {
